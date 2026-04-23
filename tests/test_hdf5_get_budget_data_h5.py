@@ -146,5 +146,43 @@ class TestGetBudgetDataH5WithRealData:
             assert 'Time' in df.columns
 
 
+@pytest.mark.skipif(not HAS_H5PY, reason="h5py not installed")
+class TestGetBudgetDataH5Robustness:
+    """Tests for get_budget_data_h5 robustness with missing metadata."""
+
+    def test_handles_missing_areas(self, tmp_path):
+        """Test that function handles missing Attributes/Areas dataset."""
+        import h5py
+        import numpy as np
+        from iwfm.hdf5.get_budget_data_h5 import get_budget_data
+        import iwfm
+
+        # Create a mock HDF5 file missing Areas
+        test_file = str(tmp_path / "missing_areas.hdf")
+        with h5py.File(test_file, 'w') as f:
+            attrs = f.create_group('Attributes')
+            attrs.attrs['nLocations'] = 1
+            attrs.attrs['NTimeSteps'] = 2
+            attrs.attrs['TimeStep%BeginDateAndTime'] = b'01/01/2020_24:00'
+            attrs.attrs['TimeStep%DeltaT'] = 1.0
+            attrs.attrs['TimeStep%Unit'] = b'1MON'
+
+            attrs.create_dataset('cLocationNames', data=[b'Location1'])
+
+            attrs.attrs['LocationData1%cFullColumnHeaders'] = [b'Time', b'Column1']
+            attrs.attrs['LocationData1%iDataColumnTypes'] = [0, 1]
+            attrs.attrs['ASCIIOutput%cTitles'] = [b'Title 1 @LOCNAME@', b'Title 2 @AREA@ @UNITAR@', b'Title 3 @UNITVL@']
+
+            f.create_dataset('Location1', data=np.array([[10.0], [20.0]]))
+
+        # Test that the function can process the file despite missing Areas dataset
+        loc_names, column_headers, loc_values, titles = get_budget_data(test_file)
+
+        assert loc_names == ['Location1']
+        assert len(titles) == 1
+        # Area should be 0.00 in the title
+        assert '0.00' in titles[0][1]
+
+
 if __name__ == '__main__':
     pytest.main([__file__, '-v'])
