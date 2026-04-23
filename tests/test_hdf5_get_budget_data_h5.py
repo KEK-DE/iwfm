@@ -175,9 +175,7 @@ class TestGetBudgetDataH5Robustness:
 
             f.create_dataset('Location1', data=np.array([[10.0], [20.0]]))
 
-        # Mock iwfm.file_test to avoid dependency on actual file existence check if it uses os.path.exists
-        # Actually iwfm.file_test likely just checks if file exists, which it does here.
-
+        # Test that the function can process the file despite missing Areas dataset
         loc_names, column_headers, loc_values, titles = get_budget_data(test_file)
 
         assert loc_names == ['Location1']
