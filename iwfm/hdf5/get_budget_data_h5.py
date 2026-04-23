@@ -18,6 +18,7 @@
 
 import sys
 import pandas as pd
+import numpy as np
 
 try:
     import h5py
@@ -116,7 +117,10 @@ def get_budget_data(bud_file,
         loc_names = decode_hdf5_strings(f['Attributes/cLocationNames'][:])
 
         # Get areas and convert
-        areas_raw = f['Attributes/Areas'][:]
+        if 'Attributes/Areas' in f:
+            areas_raw = f['Attributes/Areas'][:]
+        else:
+            areas_raw = np.zeros(n_locations)
         areas = areas_raw * area_conversion_factor
 
         # Get column headers
