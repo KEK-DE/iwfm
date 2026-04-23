@@ -121,6 +121,8 @@ def parse_iwfm_date(date_str):
         return dt + timedelta(days=1)
     elif '_' in date_str:
         return datetime.strptime(date_str, '%m/%d/%Y_%H:%M')
+    elif ' ' in date_str:
+        return datetime.strptime(date_str, '%m/%d/%Y %H:%M')
     else:
         return datetime.strptime(date_str, '%m/%d/%Y')
 
@@ -136,9 +138,9 @@ def format_iwfm_date(dt):
     Returns
     -------
     str
-        Formatted date string 'MM/DD/YYYY_24:00'
+        Formatted date string 'MM/DD/YYYY HH:MM'
     """
-    return dt.strftime('%m/%d/%Y_24:00')
+    return dt.strftime('%m/%d/%Y %H:%M')
 
 
 def generate_timesteps_from_hdf5(start_date_str, n_timesteps, delta_t, time_unit):
@@ -162,6 +164,13 @@ def generate_timesteps_from_hdf5(start_date_str, n_timesteps, delta_t, time_unit
     """
     start_dt = parse_iwfm_date(start_date_str)
     time_unit = decode_hdf5_string(time_unit).upper().strip()
+
+    # If the input was end of day (_24:00), parse_iwfm_date already rolled it over.
+    # To keep it consistent with IWFM behavior (where start_date_str is the FIRST timestep),
+    # we use it as is but formatted.
+    # HOWEVER, the issue says we should roll over 24:00 to 00:00 of NEXT day.
+    # If start_date_str is 10/31/1984_24:00, parse_iwfm_date returns 11/01/1984 00:00.
+    # This IS the first timestep.
 
     timesteps = [format_iwfm_date(start_dt)]
 

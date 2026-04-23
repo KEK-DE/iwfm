@@ -152,7 +152,7 @@ class TestFormatIwfmDate:
         from iwfm.hdf5.hdf5_utils import format_iwfm_date
 
         result = format_iwfm_date(datetime(1973, 10, 31))
-        assert result == '10/31/1973_24:00'
+        assert result == '10/31/1973 00:00'
 
 
 class TestGenerateTimestepsFromHdf5:
@@ -170,7 +170,7 @@ class TestGenerateTimestepsFromHdf5:
         result = generate_timesteps_from_hdf5('10/31/1973_24:00', 3, 1.0, '1MON')
 
         assert len(result) == 3
-        assert result[0] == '11/01/1973_24:00'
+        assert result[0] == '11/01/1973 00:00'
 
     def test_daily_timesteps(self):
         """Test generating daily timesteps."""
